@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Android Codex Remote Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fa;
+      --paper: #ffffff;
+      --ink: #17202a;
+      --muted: #5c6670;
+      --line: #d8dee6;
+      --accent: #0f766e;
+      --code-bg: #111827;
+      --code-ink: #edf2f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    header {
+      background: #12343b;
+      color: #fff;
+      padding: 32px 20px;
+      border-bottom: 5px solid var(--accent);
+    }
+
+    main,
+    .wrap {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    main {
+      padding: 24px 0 48px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    ul,
+    ol {
+      padding-left: 22px;
+    }
+
+    nav,
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      margin: 16px 0;
+    }
+
+    nav ul {
+      columns: 2;
+      margin: 0;
+    }
+
+    a {
+      color: #0f766e;
+    }
+
+    code {
+      background: #eef2f6;
+      border: 1px solid #d9e1ea;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.94em;
+    }
+
+    pre {
+      overflow-x: auto;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 8px;
+      padding: 14px;
+      margin: 10px 0 14px;
+    }
+
+    pre code {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      padding: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .note {
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      background: #edf7f5;
+      border-radius: 6px;
+    }
+
+    footer {
+      color: var(--muted);
+      padding: 0 0 32px;
+    }
+
+    @media (max-width: 720px) {
+      nav ul,
+      .grid {
+        columns: 1;
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Android Codex Remote Guide</h1>
+      <p>Use Android as a remote controller while Ubuntu runs Codex CLI, code edits, commands, Git, and tests.</p>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="Guide sections">
+      <h2>Sections</h2>
+      <ul>
+        <li><a href="#model">Mental Model</a></li>
+        <li><a href="#placeholders">Placeholders</a></li>
+        <li><a href="#ubuntu">Ubuntu</a></li>
+        <li><a href="#android">Android</a></li>
+        <li><a href="#ssh">SSH</a></li>
+        <li><a href="#codex">Codex</a></li>
+        <li><a href="#tmux">tmux</a></li>
+        <li><a href="#security">Security</a></li>
+      </ul>
+    </nav>
+
+    <section id="model">
+      <h2>Mental Model</h2>
+      <div class="grid">
+        <div class="mini">
+          <h3>Android</h3>
+          <p>Runs Termux and Tailscale. It is only the remote controller.</p>
+        </div>
+        <div class="mini">
+          <h3>Ubuntu</h3>
+          <p>Runs SSH, tmux, Codex CLI, Git, tests, and project commands.</p>
+        </div>
+      </div>
+      <pre><code>Android -> Termux -> Tailscale -> SSH -> Ubuntu -> tmux -> Codex CLI</code></pre>
+    </section>
+
+    <section id="placeholders">
+      <h2>Placeholders</h2>
+      <p>Replace these with your own local values. Do not publish real private network details unless you intend to.</p>
+      <pre><code>&lt;ubuntu-user&gt;          your Ubuntu username
+&lt;ubuntu-tailscale-ip&gt;  your Ubuntu Tailscale IPv4 address
+&lt;ssh-alias&gt;            your SSH shortcut name
+&lt;project-path&gt;         your project folder on Ubuntu
+&lt;tmux-session&gt;         your tmux session name</code></pre>
+    </section>
+
+    <section id="ubuntu">
+      <h2>Ubuntu Setup</h2>
+      <pre><code>sudo apt update
+sudo apt install -y openssh-server tmux git curl
+sudo systemctl enable --now ssh
+sudo systemctl status ssh</code></pre>
+      <p>Install Tailscale, sign in, then check:</p>
+      <pre><code>sudo tailscale up
+tailscale status
+tailscale ip -4</code></pre>
+    </section>
+
+    <section id="android">
+      <h2>Android Termux Setup</h2>
+      <pre><code>pkg update
+pkg upgrade
+pkg install openssh tmux nano git</code></pre>
+      <p>Make sure the Android Tailscale app is connected to the same tailnet as Ubuntu.</p>
+    </section>
+
+    <section id="ssh">
+      <h2>SSH Setup</h2>
+      <pre><code>ssh-keygen -t ed25519 -C "android-termux"
+ssh-copy-id &lt;ubuntu-user&gt;@&lt;ubuntu-tailscale-ip&gt;</code></pre>
+      <p>Create a Termux SSH shortcut in <code>~/.ssh/config</code>:</p>
+      <pre><code>Host &lt;ssh-alias&gt;
+  HostName &lt;ubuntu-tailscale-ip&gt;
+  User &lt;ubuntu-user&gt;
+  Port 22
+  IdentityFile ~/.ssh/id_ed25519
+  ServerAliveInterval 30
+  ServerAliveCountMax 3</code></pre>
+      <pre><code>ssh &lt;ssh-alias&gt;</code></pre>
+    </section>
+
+    <section id="codex">
+      <h2>Codex CLI</h2>
+      <p>Install and run Codex on Ubuntu, not Android.</p>
+      <pre><code>npm install -g @openai/codex
+codex --version</code></pre>
+      <p>Use ChatGPT subscription login. Do the first login directly on Ubuntu with a desktop browser:</p>
+      <pre><code>unset OPENAI_API_KEY
+codex login
+codex login status</code></pre>
+      <div class="note">Keep <code>OPENAI_API_KEY</code> unset unless you explicitly want API billing.</div>
+    </section>
+
+    <section id="tmux">
+      <h2>tmux Daily Use</h2>
+      <pre><code>ssh &lt;ssh-alias&gt;
+tmux attach -t &lt;tmux-session&gt;</code></pre>
+      <p>If the session does not exist:</p>
+      <pre><code>tmux new -s &lt;tmux-session&gt;
+cd &lt;project-path&gt;
+codex</code></pre>
+      <p>Detach without quitting Codex:</p>
+      <pre><code>Ctrl-b
+d</code></pre>
+      <p>Quit Codex:</p>
+      <pre><code>/quit</code></pre>
+    </section>
+
+    <section id="security">
+      <h2>Security Checklist</h2>
+      <ul>
+        <li>Use Tailscale instead of public SSH port forwarding.</li>
+        <li>Use SSH keys with a passphrase.</li>
+        <li>Keep Android locked and encrypted.</li>
+        <li>Keep <code>~/.codex/auth.json</code> private.</li>
+        <li>Never commit tokens, API keys, auth files, or SSH private keys.</li>
+        <li>Keep <code>OPENAI_API_KEY</code> unset for ChatGPT subscription mode.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>General guide for Android Termux remote control of Codex CLI on Ubuntu.</p>
+  </footer>
+</body>
+</html>
+
