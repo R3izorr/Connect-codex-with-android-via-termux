@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+exec /mnt/c/Users/az100/AppData/Local/Android/Sdk/platform-tools/adb.exe "$@"
